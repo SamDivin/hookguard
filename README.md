@@ -20,3 +20,26 @@ Personal owner: `SamDivin`; planned public visibility within the Hybrid portfoli
 
 ```mermaid
 flowchart LR
+  P[Untrusted provider] --> R[16 KiB raw ingress]
+  R --> A[Timestamp + exact-byte HMAC]
+  A --> I[(Durable SQL inbox)]
+  I -->|HTTP 202| P
+  I --> S[Recovery scanner]
+  S --> Q[BullMQ / Redis]
+  Q --> W[Conditional SQL worker]
+  W --> E[(Unique local effect)]
+  W --> D[SQL dead letter + attempts]
+  O[Operator + reason] -->|new generation| D
+  D --> I
+```
+
+## Run locally
+
+```bash
+npm ci
+npm run build
+npm start
+# http://localhost:4038/apps/hookguard/
+```
+
+The default development preview uses **PGlite and an explicitly manual SQL dispatcher** with ephemeral provider keys. Sign in as `sam` (OPS) or `ines` (VIEWER), password `demo-progress2023`. Do not expose shared demo credentials publicly.

@@ -43,3 +43,25 @@ npm start
 ```
 
 The default development preview uses **PGlite and an explicitly manual SQL dispatcher** with ephemeral provider keys. Sign in as `sam` (OPS) or `ines` (VIEWER), password `demo-progress2023`. Do not expose shared demo credentials publicly.
+
+For actual PostgreSQL + Redis/BullMQ, provide `DATABASE_URL` and `REDIS_URL`; the worker scans committed intent every second. For the supplied local Compose topology:
+
+```bash
+cp .env.example .env
+# Set DEMO_PASSWORD and POSTGRES_PASSWORD; independently generate:
+openssl rand -hex 32 # HOOK_MOMO_SECRET
+openssl rand -hex 32 # HOOK_BANK_SECRET
+# Put both values in .env (never commit it).
+docker compose up --build
+```
+
+Application Compose execution is **not verified** here. Actual PostgreSQL 17.12 / Redis 8.0.2 execution is verified by the API tests; the CI workflow also defines service-container checks. Remote CI success must be checked on its actual commit/run, not inferred from local tests. Production requires explicit provider keys and explicit demo-auth opt-in; simulator is disabled by default there. The supplied Compose deliberately enables synthetic demo features and is **not a production deployment**.
+
+## Verification, with timing boundaries
+
+| Check | Recorded result |
+|---|---|
+| Portable tests | 21 passed: 6 signature + 15 API/worker specs |
+| Actual PostgreSQL / Redis | Same 15 API/worker specs passed against PG 17.12 and Redis 8.0.2 |
+| Chromium | 17 checks passed; real forged/expired HTTP, dedup, DLQ, replay and evidence export |
+| Automated accessibility | 0 axe A/AA violations in 3 states; 1 incomplete check per state, not an accessibility certification |

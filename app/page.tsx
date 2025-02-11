@@ -712,3 +712,242 @@ export default function Page() {
                                     id: detail.event_id,
                                   });
                                   setDetail(
+                                    await api(
+                                      "/events/" + p + "/" + detail.event_id,
+                                    ),
+                                  );
+                                  setMessage(
+                                    "Both missing predecessors are committed. The dead letter is unchanged and still requires explicit replay.",
+                                  );
+                                })
+                              }
+                            >
+                              Commit missing predecessors ↗
+                            </button>
+                          )}
+                          <label>
+                            Replay reason
+                            <input
+                              minLength={8}
+                              maxLength={200}
+                              value={reason}
+                              onChange={(e) => setReason(e.target.value)}
+                            />
+                          </label>
+                          <button
+                            className="primary"
+                            disabled={busy || reason.trim().length < 8}
+                            onClick={() =>
+                              void run(async () => {
+                                await api(
+                                  "/events/" +
+                                    detail.provider +
+                                    "/" +
+                                    detail.event_id +
+                                    "/replay",
+                                  {
+                                    expectedGeneration: detail.generation,
+                                    reason,
+                                  },
+                                );
+                                await load();
+                                setMessage(
+                                  "Replay intent committed with a new generation. Original bytes and previous attempts are unchanged. Dispatch to process it.",
+                                );
+                              })
+                            }
+                          >
+                            Replay dead letter ↗
+                          </button>
+                        </section>
+                      )}
+                    </section>
+                    <section className="panel">
+                      <p className="overline">
+                        04 / Immutable attempt evidence
+                      </p>
+                      <h3>Every retry leaves a trace.</h3>
+                      {detail.attemptsLog.length === 0 ? (
+                        <p className="small">
+                          No execution attempt yet. Acceptance and processing
+                          are deliberately separate.
+                        </p>
+                      ) : (
+                        <ol className="attempts">
+                          {detail.attemptsLog.map((a: any) => (
+                            <li key={a.generation + "-" + a.attempt}>
+                              <span
+                                className={"state " + a.outcome.toLowerCase()}
+                              >
+                                {a.outcome}
+                              </span>
+                              <div>
+                                <b>
+                                  Generation {a.generation} / attempt{" "}
+                                  {a.attempt}
+                                </b>
+                                <p>
+                                  {a.error ??
+                                    "Conditional projection committed exactly once."}
+                                </p>
+                                <time>{stamp(a.at)}</time>
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                      {detail.replays.length > 0 && (
+                        <div className="replayHistory">
+                          <p className="overline">Operator replay decisions</p>
+                          {detail.replays.map((r: any) => (
+                            <div key={r.id}>
+                              <b>
+                                g{r.from_generation} → g{r.to_generation} /{" "}
+                                {r.actor}
+                              </b>
+                              <p>{r.reason}</p>
+                              <small>{stamp(r.at)}</small>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  </>
+                )}
+                <section className="panel">
+                  <p className="overline">
+                    Conditional business projection / synthetic events
+                  </p>
+                  <h3>One ordered view.</h3>
+                  <div className="tableScroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Provider / reference</th>
+                          <th>Sequence</th>
+                          <th>State</th>
+                          <th>Principal</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {w?.streams.map((s: any) => (
+                          <tr key={s.provider + s.reference}>
+                            <td>
+                              {s.provider}
+                              <code>{s.reference}</code>
+                            </td>
+                            <td>{s.sequence}</td>
+                            <td>{s.state}</td>
+                            <td>
+                              {Number(s.amount).toLocaleString("en-RW")} RWF
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {w?.streams.length === 0 && (
+                    <p className="small">
+                      No business effect has committed yet.
+                    </p>
+                  )}
+                </section>
+                {bench?.executed && (
+                  <section className="panel benchmark">
+                    <p className="overline">Measured, not inferred</p>
+                    <h3>
+                      A fast rejection path.
+                      <br />
+                      An honest timing boundary.
+                    </h3>
+                    <div className="benchmarkGrid">
+                      <div>
+                        <b>{bench.authDecision.forged.p99_ms.toFixed(3)} ms</b>
+                        <span>Forged / verifier p99</span>
+                      </div>
+                      <div>
+                        <b>{bench.authDecision.expired.p99_ms.toFixed(3)} ms</b>
+                        <span>Expired / verifier p99</span>
+                      </div>
+                      <div>
+                        <b>{bench.httpRoundTrip.forged.p95_ms.toFixed(3)} ms</b>
+                        <span>Forged / loopback HTTP p95</span>
+                      </div>
+                      <div>
+                        <b>
+                          {bench.httpRoundTrip.expired.p95_ms.toFixed(3)} ms
+                        </b>
+                        <span>Expired / loopback HTTP p95</span>
+                      </div>
+                    </div>
+                    <p className="small">{bench.boundary}</p>
+                    <p className="small">
+                      Maximum HTTP sample:{" "}
+                      {Math.max(
+                        bench.httpRoundTrip.forged.max_ms,
+                        bench.httpRoundTrip.expired.max_ms,
+                      ).toFixed(3)}{" "}
+                      ms. All-samples-under-5ms criterion:{" "}
+                      {bench.strictEveryHttpSampleUnder5ms
+                        ? "met in this run only"
+                        : "not met; no universal sub-5ms claim"}
+                      .
+                    </p>
+                  </section>
+                )}
+              </div>
+            </section>
+          </>
+        )}
+        {message && (
+          <div
+            className="statusMessage visible"
+            role="status"
+            aria-live="polite"
+          >
+            {message}
+            <button aria-label="Dismiss message" onClick={() => setMessage("")}>
+              ×
+            </button>
+          </div>
+        )}
+        <section className="principles">
+          <div>
+            <span className="overline">Trust the boundary.</span>
+            <h2>
+              Authentication first.
+              <br />
+              Recovery with evidence.
+            </h2>
+          </div>
+          <div>
+            <h3>01 / Exact bytes</h3>
+            <p>
+              Never parse, reserialize and then authenticate. Timestamp,
+              provider/key scope and original bytes define the signature
+              boundary.
+            </p>
+          </div>
+          <div>
+            <h3>02 / Durable acceptance</h3>
+            <p>
+              A valid hook commits to SQL before HTTP 202. A worker outage
+              cannot erase the accepted recovery intent.
+            </p>
+          </div>
+          <div>
+            <h3>03 / Deliberate replay</h3>
+            <p>
+              A dead letter is not a permission bypass. Replay retains the
+              original payload and rechecks the same business invariants.
+            </p>
+          </div>
+        </section>
+        <footer>
+          <span>HookGuard / Sam Divin</span>
+          <span>Verify the bytes. Keep the evidence.</span>
+        </footer>
+      </main>
+    </>
+  );
+}

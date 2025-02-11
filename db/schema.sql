@@ -8,3 +8,13 @@ CREATE TABLE IF NOT EXISTS hook_inbox(
  processed_at timestamptz,PRIMARY KEY(provider,event_id)
 );
 CREATE TABLE IF NOT EXISTS hook_streams(
+ provider text NOT NULL,reference text NOT NULL,sequence integer NOT NULL,state text NOT NULL,amount bigint NOT NULL CHECK(amount>0),currency text NOT NULL,
+ PRIMARY KEY(provider,reference)
+);
+CREATE TABLE IF NOT EXISTS hook_effects(
+ provider text NOT NULL,event_id text NOT NULL,reference text NOT NULL,sequence integer NOT NULL,state text NOT NULL,amount bigint NOT NULL,currency text NOT NULL,
+ applied_at timestamptz NOT NULL DEFAULT clock_timestamp(),PRIMARY KEY(provider,event_id),UNIQUE(provider,reference,sequence),FOREIGN KEY(provider,event_id) REFERENCES hook_inbox(provider,event_id)
+);
+CREATE TABLE IF NOT EXISTS hook_attempts(
+ provider text NOT NULL,event_id text NOT NULL,generation integer NOT NULL,attempt integer NOT NULL,outcome text NOT NULL,error text,
+ at timestamptz NOT NULL DEFAULT clock_timestamp(),PRIMARY KEY(provider,event_id,generation,attempt),FOREIGN KEY(provider,event_id) REFERENCES hook_inbox(provider,event_id)

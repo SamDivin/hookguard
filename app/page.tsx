@@ -236,3 +236,241 @@ export default function Page() {
             SQL. The operator fixture signs only synthetic events for this
             gateway. No secret or arbitrary target URL is exposed.
           </span>
+        </div>
+        {!user ? (
+          <section className="loginGrid">
+            <div className="panel login">
+              <p className="overline">Inspect the gateway</p>
+              <h2>
+                Trusted operations.
+                <br />
+                Untrusted delivery.
+              </h2>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void run(async () => {
+                    const d = await api("/session", {
+                      userId: loginId,
+                      password,
+                    });
+                    setUser(d.user);
+                    setW(await api("/workspace"));
+                    setBench(await api("/benchmark"));
+                  });
+                }}
+              >
+                <label>
+                  Demo identity
+                  <select
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                  >
+                    <option value="sam">Sam Divin · operations</option>
+                    <option value="ines">Inès Keza · read-only observer</option>
+                  </select>
+                </label>
+                <label>
+                  Password
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </label>
+                <button className="primary" disabled={busy}>
+                  Enter gateway <span>↗</span>
+                </button>
+              </form>
+              <p className="small">
+                Operators can send fixed-target signed fixtures, dispatch work
+                and replay dead letters. Observers can inspect evidence, never
+                alter recovery.
+              </p>
+            </div>
+            <section className="panel dark contract">
+              <p className="overline">One receipt. Two distinct guarantees.</p>
+              <h2>
+                Accepted is durable.
+                <br />
+                Applied is conditional.
+              </h2>
+              <ol className="boundaryFlow">
+                <li>
+                  <b>01 / Authenticate</b>
+                  <span>
+                    Exact timestamp + original bytes, constant-time digest
+                    comparison.
+                  </span>
+                </li>
+                <li>
+                  <b>02 / Commit inbox</b>
+                  <span>
+                    Provider + event ID + payload digest. Return HTTP 202.
+                  </span>
+                </li>
+                <li>
+                  <b>03 / Apply asynchronously</b>
+                  <span>
+                    Ordered, state-checked projection. At most one local effect.
+                  </span>
+                </li>
+                <li>
+                  <b>04 / Recover deliberately</b>
+                  <span>
+                    Bounded retries, immutable attempt evidence and operator
+                    replay.
+                  </span>
+                </li>
+              </ol>
+            </section>
+          </section>
+        ) : (
+          <>
+            <section className="stats" aria-label="Visible inbox summary">
+              <div>
+                <span className="overline">Durable inbox</span>
+                <strong>{String(inbox.length).padStart(2, "0")}</strong>
+                <small>Most recent 100 accepted events</small>
+              </div>
+              <div>
+                <span className="overline">Applied effects</span>
+                <strong>{String(processed).padStart(2, "0")}</strong>
+                <small>Unique provider/event projection</small>
+              </div>
+              <div>
+                <span className="overline">Dead letters</span>
+                <strong>{String(dead).padStart(2, "0")}</strong>
+                <small>Preserved, not silently discarded</small>
+              </div>
+              <div>
+                <span className="overline">Verifier p99 / local</span>
+                <strong>
+                  {bench?.executed
+                    ? bench.authDecision.forged.p99_ms.toFixed(3)
+                    : "—"}
+                  <em>ms</em>
+                </strong>
+                <small>Authentication only; not total HTTP</small>
+              </div>
+            </section>
+            <div className="workspaceHeading">
+              <div>
+                <span className="overline">
+                  {user.name} / {ops ? "Operations desk" : "Read-only observer"}
+                </span>
+                <h2>The delivery is not the decision.</h2>
+              </div>
+              <button
+                className="quiet"
+                disabled={busy}
+                onClick={() => void run(load)}
+              >
+                Refresh snapshot ↻
+              </button>
+            </div>
+            <section className="gateway">
+              <aside className="sidebar">
+                {ops && w?.simulator && (
+                  <section className="panel fixture">
+                    <p className="overline">01 / Owned provider fixture</p>
+                    <h3>Exercise the boundary.</h3>
+                    <label>
+                      Provider
+                      <select
+                        value={provider}
+                        onChange={(e) => setProvider(e.target.value)}
+                      >
+                        <option value="momo-sim">
+                          Mobile money · simulation
+                        </option>
+                        <option value="bank-sim">Bank rail · simulation</option>
+                      </select>
+                    </label>
+                    <label>
+                      Provider event ID
+                      <input
+                        value={eventId}
+                        onChange={(e) => setEventId(e.target.value)}
+                        maxLength={80}
+                      />
+                    </label>
+                    <label>
+                      Transfer reference
+                      <input
+                        value={reference}
+                        onChange={(e) => setReference(e.target.value)}
+                        maxLength={80}
+                      />
+                    </label>
+                    <div className="twoFields">
+                      <label>
+                        Sequence
+                        <input
+                          type="number"
+                          min={1}
+                          max={100000}
+                          value={sequence}
+                          onChange={(e) => setSequence(Number(e.target.value))}
+                        />
+                      </label>
+                      <label>
+                        State
+                        <select
+                          value={state}
+                          onChange={(e) => setState(e.target.value)}
+                        >
+                          <option>FUNDED</option>
+                          <option>DISPATCHED</option>
+                          <option>SETTLED</option>
+                          <option>FAILED</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label>
+                      Principal · whole RWF
+                      <input
+                        type="number"
+                        min={1}
+                        max={1000000000}
+                        value={amount}
+                        onChange={(e) => setAmount(Number(e.target.value))}
+                      />
+                    </label>
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => void run(() => send("VALID"))}
+                    >
+                      Send valid event ↗
+                    </button>
+                    <div className="probeButtons">
+                      <button
+                        className="quiet"
+                        disabled={busy}
+                        onClick={() => void run(() => send("FORGED"))}
+                      >
+                        Send forged signature
+                      </button>
+                      <button
+                        className="quiet"
+                        disabled={busy}
+                        onClick={() => void run(() => send("EXPIRED"))}
+                      >
+                        Send expired timestamp
+                      </button>
+                    </div>
+                    <button
+                      className="quiet"
+                      disabled={busy || !fixture.current}
+                      onClick={() =>
+                        void run(async () => {
+                          const status = await sendFixture(fixture.current);
+                          setMessage(
+                            status === 202
+                              ? "Exact duplicate acknowledged; no second inbox row was created."
+                              : "Delivery rejected. Even duplicate requests must authenticate inside the current window.",
+                          );
+                        })
+                      }

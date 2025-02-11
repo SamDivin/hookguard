@@ -28,3 +28,13 @@ DROP TRIGGER IF EXISTS hook_effect_no_mutation ON hook_effects;
 CREATE TRIGGER hook_effect_no_mutation BEFORE UPDATE OR DELETE ON hook_effects FOR EACH ROW EXECUTE FUNCTION hook_immutable();
 DROP TRIGGER IF EXISTS hook_attempt_no_mutation ON hook_attempts;
 CREATE TRIGGER hook_attempt_no_mutation BEFORE UPDATE OR DELETE ON hook_attempts FOR EACH ROW EXECUTE FUNCTION hook_immutable();
+DROP TRIGGER IF EXISTS hook_replay_no_mutation ON hook_replays;
+CREATE TRIGGER hook_replay_no_mutation BEFORE UPDATE OR DELETE ON hook_replays FOR EACH ROW EXECUTE FUNCTION hook_immutable();
+CREATE OR REPLACE FUNCTION hook_inbox_guard() RETURNS trigger LANGUAGE plpgsql AS $$BEGIN
+ IF TG_OP='DELETE' THEN RAISE EXCEPTION 'HOOK_INBOX_IMMUTABLE';END IF;
+ IF NEW.provider<>OLD.provider OR NEW.event_id<>OLD.event_id OR NEW.digest<>OLD.digest OR NEW.raw_base64<>OLD.raw_base64 OR NEW.payload<>OLD.payload OR NEW.signed_at<>OLD.signed_at OR NEW.key_id<>OLD.key_id OR NEW.received_at<>OLD.received_at THEN RAISE EXCEPTION 'HOOK_ENVELOPE_IMMUTABLE';END IF;
+ IF OLD.status='PROCESSED' THEN RAISE EXCEPTION 'HOOK_PROCESSED_TERMINAL';END IF;
+ IF NEW.generation<>OLD.generation AND NOT(OLD.status='DEAD' AND NEW.status='PENDING' AND NEW.generation=OLD.generation+1 AND NEW.attempts=0) THEN RAISE EXCEPTION 'HOOK_REPLAY_CONTRACT';END IF;
+ RETURN NEW;END;$$;
+DROP TRIGGER IF EXISTS hook_inbox_contract ON hook_inbox;
+CREATE TRIGGER hook_inbox_contract BEFORE UPDATE OR DELETE ON hook_inbox FOR EACH ROW EXECUTE FUNCTION hook_inbox_guard();

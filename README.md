@@ -65,3 +65,26 @@ Application Compose execution is **not verified** here. Actual PostgreSQL 17.12 
 | Actual PostgreSQL / Redis | Same 15 API/worker specs passed against PG 17.12 and Redis 8.0.2 |
 | Chromium | 17 checks passed; real forged/expired HTTP, dedup, DLQ, replay and evidence export |
 | Automated accessibility | 0 axe A/AA violations in 3 states; 1 incomplete check per state, not an accessibility certification |
+| Browser robustness | 0 page/CSP errors; operator, observer and sign-in fit 360px without overflow |
+| Production build / dependency audit | Independent `npm ci`, TypeScript and static Next build passed; 0 audit findings |
+| Workbench | 39 HTTP checks passed across 38 implemented projects; LRU lifecycle checked separately |
+
+With the **maximum allowed 16 KiB body**, verifier p99 was **0.043569 ms forged / 0.000754 ms expired**. Loopback HTTP p95 was **1.683132 / 2.439819 ms**, but full-HTTP maxima reached **14.510693 ms**. **The all-requests-under-5ms target was not met.** These are single-host diagnostics, not load or production guarantees. [Raw report and methodology](docs/evidence/rejection-benchmark.json).
+
+```bash
+npm run typecheck
+npm test
+ADMIN_DATABASE_URL=postgresql://user:password@localhost:5432/postgres \
+TEST_REDIS_URL=redis://localhost:6379 npm run test:postgres
+npm run benchmark
+npm run build
+npm audit --audit-level=moderate
+```
+
+`test:postgres` creates/drops an isolated database; use a disposable test administrator. The benchmark regenerates local timing evidence; expect different scheduling tails on another host.
+
+## Scope I deliberately keep narrow
+
+No real provider integration, external funds, FX, bank settlement, compliance approval or production SLO claim. The synthetic `FUNDED → DISPATCHED → SETTLED | FAILED` projection is not a general webhook adapter or a deployed RemitState connection. This project demonstrates **at-most-one local SQL effect**, not exactly-once delivery across external systems. Schema-owner triggers resist ordinary DML edits, not privileged tampering; least-privilege roles, rate limits, retention and audited key management remain deployment work.
+
+Built with TypeScript, NestJS over Express, Next.js, PostgreSQL/PGlite, BullMQ and Redis. [Repository map](docs/ARCHITECTURE.md#repository-map) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md). Public visibility does not itself grant a license.

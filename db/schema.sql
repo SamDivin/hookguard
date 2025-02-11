@@ -18,3 +18,13 @@ CREATE TABLE IF NOT EXISTS hook_effects(
 CREATE TABLE IF NOT EXISTS hook_attempts(
  provider text NOT NULL,event_id text NOT NULL,generation integer NOT NULL,attempt integer NOT NULL,outcome text NOT NULL,error text,
  at timestamptz NOT NULL DEFAULT clock_timestamp(),PRIMARY KEY(provider,event_id,generation,attempt),FOREIGN KEY(provider,event_id) REFERENCES hook_inbox(provider,event_id)
+);
+CREATE TABLE IF NOT EXISTS hook_replays(
+ id text PRIMARY KEY,provider text NOT NULL,event_id text NOT NULL,from_generation integer NOT NULL,to_generation integer NOT NULL,actor text NOT NULL,
+ reason text NOT NULL,at timestamptz NOT NULL DEFAULT clock_timestamp(),UNIQUE(provider,event_id,to_generation)
+);
+CREATE OR REPLACE FUNCTION hook_immutable() RETURNS trigger LANGUAGE plpgsql AS $$BEGIN RAISE EXCEPTION 'HOOK_EVIDENCE_IMMUTABLE';END;$$;
+DROP TRIGGER IF EXISTS hook_effect_no_mutation ON hook_effects;
+CREATE TRIGGER hook_effect_no_mutation BEFORE UPDATE OR DELETE ON hook_effects FOR EACH ROW EXECUTE FUNCTION hook_immutable();
+DROP TRIGGER IF EXISTS hook_attempt_no_mutation ON hook_attempts;
+CREATE TRIGGER hook_attempt_no_mutation BEFORE UPDATE OR DELETE ON hook_attempts FOR EACH ROW EXECUTE FUNCTION hook_immutable();

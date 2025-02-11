@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports: ["4038:4038"]
+    environment:
+      NODE_ENV: production
+      DEMO_AUTH_ENABLED: 'true'
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set a local demo password in .env}
+      DATABASE_URL: postgresql://hook:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/hookguard
+      REDIS_URL: redis://redis:6379

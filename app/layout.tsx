@@ -4,3 +4,6 @@ export const metadata = {
   description:
     "Authenticate the bytes. Preserve the intent. Replay with evidence.",
 };
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">

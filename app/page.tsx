@@ -474,3 +474,241 @@ export default function Page() {
                           );
                         })
                       }
+                    >
+                      Repeat exact delivery ↻
+                    </button>
+                    <p className="small">
+                      No real provider keys, recipients or money. The signing
+                      fixture is disabled by default in production.
+                    </p>
+                  </section>
+                )}
+                <section className="panel dark">
+                  <p className="overline">A reproducible failure path</p>
+                  <h3>
+                    Out of order.
+                    <br />
+                    Not out of evidence.
+                  </h3>
+                  <p className="small">
+                    Send sequence three before one and two. After bounded
+                    retries it becomes a dead letter. Commit its predecessors,
+                    then replay the original envelope.
+                  </p>
+                  {ops && w?.simulator && (
+                    <button
+                      className="lightButton"
+                      disabled={busy}
+                      onClick={() =>
+                        void run(async () => {
+                          const ref = "case-" + uuid().slice(0, 12),
+                            e = {
+                              eventId: "evt-" + uuid(),
+                              reference: ref,
+                              sequence: 3,
+                              state: "SETTLED",
+                              amount: 125000,
+                              currency: "RWF",
+                            };
+                          setReference(ref);
+                          setEventId(e.eventId);
+                          setSequence(3);
+                          setState("SETTLED");
+                          const f = await signed(e);
+                          fixture.current = f;
+                          await sendFixture(f);
+                          setMessage(
+                            "Sequence three accepted durably. Dispatch to inspect its missing-predecessor failure.",
+                          );
+                        })
+                      }
+                    >
+                      Send out-of-order settlement ↗
+                    </button>
+                  )}
+                </section>
+                <section className="panel">
+                  <p className="overline">Transport is not truth</p>
+                  <h3>{w?.worker.mode}</h3>
+                  <p className="small">
+                    The SQL inbox is the recovery source. Redis is an execution
+                    transport, never the sole record of accepted intent.
+                  </p>
+                  {ops && (
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() =>
+                        void run(async () => {
+                          await api("/dispatch", {});
+                          await load();
+                          setMessage(
+                            "Committed inbox dispatched. Check event status and attempt evidence for the outcome.",
+                          );
+                        })
+                      }
+                    >
+                      Dispatch pending events ↗
+                    </button>
+                  )}
+                </section>
+              </aside>
+              <div className="detailColumn">
+                {last && (
+                  <section
+                    className={
+                      "panel delivery " +
+                      (last.httpStatus === 401 ? "blocked" : "")
+                    }
+                    aria-label="Last delivery response"
+                  >
+                    <div className="split">
+                      <p className="overline">Last actual HTTP delivery</p>
+                      <strong>HTTP {last.httpStatus}</strong>
+                    </div>
+                    <div className="responseBody">
+                      <code>{JSON.stringify(last.response, null, 2)}</code>
+                    </div>
+                    <p className="small">
+                      {last.authenticationTiming ??
+                        "No authentication timing for parser rejection"}
+                      . Server authentication decision only; excludes body
+                      reception, JSON, storage and network.
+                    </p>
+                  </section>
+                )}
+                <section className="panel">
+                  <div className="split">
+                    <div>
+                      <p className="overline">02 / Provider-scoped inbox</p>
+                      <h3>Accepted bytes. Preserved intent.</h3>
+                    </div>
+                    <span className="pill">Auto-refresh / 1.2s</span>
+                  </div>
+                  {inbox.length === 0 ? (
+                    <p className="emptyText">
+                      The inbox is empty. Send a valid signed fixture; rejected
+                      requests never enter this list.
+                    </p>
+                  ) : (
+                    <div className="inboxList">
+                      {inbox.map((e) => (
+                        <button
+                          key={e.provider + e.event_id}
+                          className={
+                            "inboxRow " +
+                            (selected?.id === e.event_id &&
+                            selected?.provider === e.provider
+                              ? "active"
+                              : "")
+                          }
+                          onClick={() =>
+                            setSelected({
+                              provider: e.provider,
+                              id: e.event_id,
+                            })
+                          }
+                        >
+                          <span>
+                            <b>{e.event_id}</b>
+                            <small>
+                              {e.provider} / {e.payload.reference} / seq{" "}
+                              {e.payload.sequence}
+                            </small>
+                          </span>
+                          <span className={"state " + e.status.toLowerCase()}>
+                            {e.status}
+                          </span>
+                          <code>
+                            g{e.generation} · {e.attempts} attempts
+                          </code>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+                {detail && (
+                  <>
+                    <section className="panel">
+                      <div className="split">
+                        <div>
+                          <p className="overline">
+                            03 / Original signed envelope
+                          </p>
+                          <h3>One identity. One payload.</h3>
+                        </div>
+                        <button
+                          className="quiet"
+                          onClick={() => download(detail)}
+                        >
+                          Export event evidence ↗
+                        </button>
+                      </div>
+                      <div className="metadata">
+                        <span>
+                          Provider / event
+                          <code>
+                            {detail.provider} / {detail.event_id}
+                          </code>
+                        </span>
+                        <span>
+                          Received at<b>{stamp(detail.received_at)}</b>
+                        </span>
+                        <span>
+                          Signing key identifier
+                          <b>
+                            {detail.key_id} · timestamp {detail.signed_at}
+                          </b>
+                        </span>
+                        <span className="fullWidth">
+                          SHA-256 of original bytes<code>{detail.digest}</code>
+                        </span>
+                      </div>
+                      <pre className="payload">
+                        {JSON.stringify(detail.payload, null, 2)}
+                      </pre>
+                      {detail.last_error && (
+                        <div className="reason">
+                          <span className="overline">Processing decision</span>
+                          <p>
+                            {detail.last_error} · Generation {detail.generation}
+                          </p>
+                        </div>
+                      )}
+                      {ops && detail.status === "DEAD" && (
+                        <section className="actions">
+                          <p className="overline">
+                            Explicit recovery / current generation required
+                          </p>
+                          {w?.simulator && detail.payload.sequence === 3 && (
+                            <button
+                              className="quiet"
+                              disabled={busy}
+                              onClick={() =>
+                                void run(async () => {
+                                  const p = detail.provider,
+                                    ref = detail.payload.reference;
+                                  for (const [n, s] of [
+                                    [1, "FUNDED"],
+                                    [2, "DISPATCHED"],
+                                  ] as const) {
+                                    const e = {
+                                        eventId: "pre-" + uuid(),
+                                        reference: ref,
+                                        sequence: n,
+                                        state: s,
+                                        amount: detail.payload.amount,
+                                        currency: "RWF",
+                                      },
+                                      f = await signed(e, "VALID", p);
+                                    const code = await sendFixture(f);
+                                    if (code !== 202)
+                                      throw Error("PREDECESSOR_REJECTED");
+                                    await api("/dispatch", {});
+                                    await waitProcessed(p, e.eventId);
+                                  }
+                                  setSelected({
+                                    provider: p,
+                                    id: detail.event_id,
+                                  });
+                                  setDetail(

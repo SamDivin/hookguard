@@ -8,3 +8,13 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:?Set a local demo password in .env}
       DATABASE_URL: postgresql://hook:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/hookguard
       REDIS_URL: redis://redis:6379
+      HOOK_QUEUE_NAMESPACE: hookguard-local
+      HOOK_MOMO_SECRET: ${HOOK_MOMO_SECRET:?Generate a 32-byte hex key}
+      HOOK_BANK_SECRET: ${HOOK_BANK_SECRET:?Generate a separate 32-byte hex key}
+      HOOK_DEMO_SIMULATOR: 'true'
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  postgres:
+    image: postgres:17
+    environment:

@@ -31,3 +31,15 @@ The schema owner can disable triggers. No restricted application DB role, RLS or
 The SQL inbox survives a worker not being started. A recreated pipeline can rediscover accepted pending intent. Deterministic job IDs avoid repeat publication while jobs remain retained. Queue metadata is not part of the SQL transaction; loss/corruption of Redis job state requires SQL/queue reconciliation, documented in the runbook. This is not a proof against every scheduler, network or datastore failure. Failed jobs are retained; operators replay through SQL, not ad hoc queue retries.
 
 ## Repository map
+
+- `src/shared/signature.ts`: byte-level signature verifier and test fixture signer.
+- `src/server/service.ts`: raw ingress, strict event contract, operator authorization/replay API.
+- `src/server/pipeline.ts`: SQL effect processor, BullMQ execution and manual preview.
+- `src/server/runtime.ts`: Nest adapter, demo sessions, CSP and static web serving.
+- `src/server/database.ts`, `db/schema.sql`: PostgreSQL/PGlite adapter and invariants.
+- `app/`: responsive operator and observer UI.
+- `tests/`: 6 cryptographic contract tests and 15 reusable API/infrastructure specs.
+- `scripts/benchmark.ts`: scoped verifier vs real loopback HTTP rejection measurement.
+- `docs/evidence/`: recorded benchmark, browser evidence and exported recovered envelope.
+
+[Decision records](ADR.md) · [Contract](WEBHOOK_CONTRACT.md) · [Threats](THREAT_MODEL.md)

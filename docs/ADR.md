@@ -21,3 +21,11 @@
 ## 004 — Report measured scope, not a universal latency claim
 
 **Decision:** Report warmed verifier and loopback HTTP samples separately, including p99, maximum and count ≥5ms.
+
+**Why:** Single-host HMAC timings do not prove a network SLO. The current full-HTTP run has tails above 5ms, so the strict all-request criterion is explicitly unmet.
+
+## 005 — Honest portable preview
+
+**Decision:** Use PGlite/manual SQL dispatch when Redis is absent, and visibly label the mode. Run the same API specs against actual PostgreSQL/Redis separately.
+
+**Why:** A browser preview should remain demonstrable without passing a fake queue off as infrastructure evidence. The portable preview has no autonomous queue worker.

@@ -20,3 +20,14 @@ I treat provider delivery as untrusted input and SQL acceptance as the durable r
 | `hook_inbox` | Durable immutable envelope + mutable processing status/generation |
 | `hook_streams` | Current conditional state by provider/reference |
 | `hook_effects` | Unique provider/event local business effect |
+| `hook_attempts` | Immutable per-generation execution evidence |
+| `hook_replays` | Immutable actor/reason generation transitions |
+| `users`, `sessions` | Demo OPS/VIEWER identity and sessions |
+
+The schema owner can disable triggers. No restricted application DB role, RLS or administrator-resistant append-only store is claimed.
+
+## Recovery semantics
+
+The SQL inbox survives a worker not being started. A recreated pipeline can rediscover accepted pending intent. Deterministic job IDs avoid repeat publication while jobs remain retained. Queue metadata is not part of the SQL transaction; loss/corruption of Redis job state requires SQL/queue reconciliation, documented in the runbook. This is not a proof against every scheduler, network or datastore failure. Failed jobs are retained; operators replay through SQL, not ad hoc queue retries.
+
+## Repository map

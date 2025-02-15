@@ -7,3 +7,7 @@
 5. Send an out-of-order settlement, then dispatch. Three failed attempts end in DEAD / SEQUENCE_GAP.
 6. Commit the synthetic missing predecessors. The original dead letter remains DEAD.
 7. Supply a replay reason and replay it, then dispatch. Generation 2 becomes PROCESSED while all three generation-1 failures remain.
+8. Export event evidence. Verify `SHA256(base64decode(raw_base64)) == digest` and a single SETTLED effect.
+9. Sign in as `ines`. Evidence remains inspectable; no simulation/dispatch/replay control is offered, and server roles independently reject mutations.
+
+The browser walkthrough was executed in Chromium, not mocked as screenshots. [Full captured workspace](media/full-workspace.webp) · [Recorded recovered event](evidence/replayed-event.json). Timestamps in captured artifacts reflect the execution host clock, not historical curriculum activity.

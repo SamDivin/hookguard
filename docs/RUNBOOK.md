@@ -7,3 +7,12 @@ Use disposable synthetic data and independent secrets. `npm ci && npm run build 
 ## A provider sees rejection
 
 - 401: confirm exact raw bytes, timestamp grammar/skew, provider/key ID and signature prefix/case. Never log secret keys or “fix” failures by disabling authentication.
+- 409: preserve both provider payloads externally; identify which event ID was reused. Do not edit the accepted inbox envelope.
+- 413/415: check contracted payload size/media type and remove compression; do not silently inflate/reencode a signed body.
+- 500: inspect DB availability. A successful 202 is the durability boundary; failure is not a successful receipt.
+
+## Accepted but pending
+
+Check workspace worker mode. In portable mode, dispatch is explicit; in Redis mode a one-second scanner publishes committed intent. Inspect SQL status and queue/worker faults. SQL pending intent survives worker recreation, as tested. Queue retention is deliberate for inspection; plan pruning and reconciliation before long-lived use.
+
+If Redis job state is lost or inconsistent, quiesce the scanner/worker, snapshot SQL plus available queue evidence and reconcile by provider/event/generation. An already-PROCESSED SQL event must never be reset just to repair a queue receipt. If an exhausted Redis job still corresponds to SQL PENDING/RETRYING after an infrastructure fault, this demo has no automatic repair endpoint: recover operationally under review, or implement a reconciler. Do not claim every datastore failure is self-healing.

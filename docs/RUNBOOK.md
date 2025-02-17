@@ -16,3 +16,12 @@ Use disposable synthetic data and independent secrets. `npm ci && npm run build 
 Check workspace worker mode. In portable mode, dispatch is explicit; in Redis mode a one-second scanner publishes committed intent. Inspect SQL status and queue/worker faults. SQL pending intent survives worker recreation, as tested. Queue retention is deliberate for inspection; plan pruning and reconciliation before long-lived use.
 
 If Redis job state is lost or inconsistent, quiesce the scanner/worker, snapshot SQL plus available queue evidence and reconcile by provider/event/generation. An already-PROCESSED SQL event must never be reset just to repair a queue receipt. If an exhausted Redis job still corresponds to SQL PENDING/RETRYING after an infrastructure fault, this demo has no automatic repair endpoint: recover operationally under review, or implement a reconciler. Do not claim every datastore failure is self-healing.
+
+## Dead-letter recovery
+
+1. Inspect original envelope/digest, state, attempts, reason and current generation. Export event evidence first.
+2. Resolve the cause: missing predecessors, incompatible state or incorrect principal. Do not mutate the envelope to make it pass.
+3. Authenticate as OPS. Supply current `expectedGeneration` and a meaningful reason. A stale request returns 409.
+4. Replay commits a new generation; it does not force an effect. Dispatch/scan, then inspect the new attempts and final state.
+5. Verify one effect exists. Original failures and replay actor/reason must remain visible. Old-generation queue jobs must have no effect.
+

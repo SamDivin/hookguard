@@ -25,3 +25,12 @@ If Redis job state is lost or inconsistent, quiesce the scanner/worker, snapshot
 4. Replay commits a new generation; it does not force an effect. Dispatch/scan, then inspect the new attempts and final state.
 5. Verify one effect exists. Original failures and replay actor/reason must remain visible. Old-generation queue jobs must have no effect.
 
+The UI's “Commit missing predecessors” action is only a synthetic fixture helper. Never manufacture upstream events in a real integration to conceal gaps.
+
+## Key rotation
+
+Generate independent keys outside source control. Provision current/previous slots, coordinate key IDs and overlap with the provider, monitor failures, then remove the retired key after the agreed window. Ephemeral development keys change at restart; they are not durable external credentials.
+
+## Evidence and shutdown
+
+Export evidence with read authorization, keep it free of real personal data, then stop the service gracefully so workers and database clients close. The checked-in SQL owner model is not a production privilege design. Retention, rate limiting, metrics/alerts, secrets management and authenticated operations require deployment-specific implementation.

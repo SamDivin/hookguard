@@ -21,3 +21,11 @@ Maximum accepted raw body size: **16384 bytes**. Per category: verifier 2000 war
 | Verifier p99 (ms) | 0.043569 | 0.000754 |
 | HTTP p95 (ms) | 1.683132 | 2.439819 |
 | HTTP p99 (ms) | 5.133314 | 7.143954 |
+| HTTP maximum (ms) | 9.005109 | 14.510693 |
+| HTTP samples ≥5ms | 6 / 400 | 8 / 400 |
+
+**Verdict:** warmed verifier p99 is below 5ms in this run; **the strict all-requests-under-5ms HTTP criterion is unmet**. Even the server timing samples include one forged-path scheduling tail above 5ms. The pure verifier timing excludes receipt, parsing, SQL and network. The HTTP timing includes the loopback client/server path; neither proves a production SLO. [Complete report](evidence/rejection-benchmark.json).
+
+## Not executed / not claimed
+
+Application Docker Compose stack, deployment/load test, real provider contract, hostile production traffic, external money movement, compliance/security certification and restricted database-role verification are not claimed. CI is configured with PostgreSQL/Redis containers; **remote result must be tied to the actual GitHub run and commit**. Browser tests are local workbench tests, not CI browser coverage. Recorded timing is not a hard-real-time guarantee.

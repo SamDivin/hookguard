@@ -13,3 +13,11 @@
 [Browser evidence](evidence/browser-verification.json) · [HTTP evidence](evidence/workbench-http.json) · [Recovered envelope](evidence/replayed-event.json).
 
 ## Rejection benchmark
+
+Maximum accepted raw body size: **16384 bytes**. Per category: verifier 2000 warmups + 10000 measured calls; sequential loopback HTTP 50 warmups + 400 measured requests. Node v20.20.2 on Intel(R) Xeon(R) Processor @ 2.60GHz / linux. No concurrent load, public network or production infrastructure.
+
+| Boundary | Forged | Expired |
+|---|---:|---:|
+| Verifier p99 (ms) | 0.043569 | 0.000754 |
+| HTTP p95 (ms) | 1.683132 | 2.439819 |
+| HTTP p99 (ms) | 5.133314 | 7.143954 |

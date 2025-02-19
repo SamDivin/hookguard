@@ -13,3 +13,8 @@
 | Replay abuse | OPS role, expected generation, reason and immutable audit | Shared demo identity is not enterprise identity or approval |
 | Viewer escalation / CSRF | Server roles, bearer/cookie sessions, origin/intent checks | Needs real identity, TLS/proxy and deployment review |
 | Decompression/body exhaustion | 16 KiB cap, reject compression before raw parsing | No implemented per-provider/IP rate limiter or upstream DDoS defense |
+| Operator-triggered SSRF | Simulator has no arbitrary URL; UI sends only to this application | Signing fixture is a privileged capability; keep disabled with real keys |
+| Evidence tampering | Ordinary-DML-rejecting triggers, immutable envelopes/effects/attempts | Schema owner/admin can bypass triggers; no least-privilege role claim |
+| Sensitive payload exposure | Synthetic fields only; no real customer data | Production retention, encryption, redaction/access logging not implemented |
+
+Not penetration-tested, audited or certified. No external financial integration or compliance claim. Demo passwords are intentionally public; environment secret values must never be committed. Report security issues privately through the repository owner's available private channel, not public dumps of secrets.

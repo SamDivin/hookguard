@@ -1,0 +1,66 @@
+{
+  "executed": true,
+  "bodyBytes": 16384,
+  "authDecision": {
+    "forged": {
+      "samples": 10000,
+      "p50_ms": 0.016802,
+      "p95_ms": 0.024724,
+      "p99_ms": 0.043569,
+      "max_ms": 4.366696,
+      "samples_ge_5ms": 0
+    },
+    "expired": {
+      "samples": 10000,
+      "p50_ms": 0.000388,
+      "p95_ms": 0.000546,
+      "p99_ms": 0.000754,
+      "max_ms": 0.042705,
+      "samples_ge_5ms": 0
+    }
+  },
+  "httpRoundTrip": {
+    "forged": {
+      "samples": 400,
+      "p50_ms": 1.203992,
+      "p95_ms": 1.683132,
+      "p99_ms": 5.133314,
+      "max_ms": 9.005109,
+      "samples_ge_5ms": 6
+    },
+    "expired": {
+      "samples": 400,
+      "p50_ms": 0.994861,
+      "p95_ms": 2.439819,
+      "p99_ms": 7.143954,
+      "max_ms": 14.510693,
+      "samples_ge_5ms": 8
+    }
+  },
+  "serverAuthDecision": {
+    "forged": {
+      "samples": 400,
+      "p50_ms": 0.0461,
+      "p95_ms": 0.0793,
+      "p99_ms": 0.0898,
+      "max_ms": 6.9311,
+      "samples_ge_5ms": 1
+    },
+    "expired": {
+      "samples": 400,
+      "p50_ms": 0.0105,
+      "p95_ms": 0.0146,
+      "p99_ms": 0.0585,
+      "max_ms": 0.1053,
+      "samples_ge_5ms": 0
+    }
+  },
+  "authP99Under5ms": true,
+  "strictEveryHttpSampleUnder5ms": false,
+  "runtime": "v20.20.2",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+  "platform": "linux",
+  "conditions": "Sequential loopback HTTP, 50 warmups + 400 samples per category. Verifier: 2000 warmups + 10000 timed calls each. Maximum allowed 16 KiB raw body.",
+  "boundary": "Recorded single-host diagnostic. Verifier timings exclude body reception, JSON, SQL and network; HTTP round-trip timings include the loopback client/server path. No public-network, load, hard-real-time or universal sub-5ms guarantee.",
+  "notPersisted": true
+}

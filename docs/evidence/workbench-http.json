@@ -1,0 +1,202 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/formguard/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/kigali-transit/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/splitfair/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/croplog/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/clinicqueue/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/unitcraft/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/billpulse/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/stocksnap/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/eventpass/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/rentledger/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/recipevault/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/yearincommits/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/rolegate/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/campusnotes/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/fleetcheck/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/payslipgen/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/cartbridge/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/ticketdesk/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/duestrack/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/menuflow/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/geodrop/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/invoiceforge/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/shiftgrid/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/audittrail-starter/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/ikiminacore/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/appendonlyledger/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/idempopay/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/trilingualui/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/coopgov/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/tenantvault/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/queuemailer/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/motionstory/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/loanschedule/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/safescan-api/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/fieldsync-mobile/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/handoverkit/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/remitstate/",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "path": "/apps/hookguard/",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "statusCount": 38,
+  "total": 48,
+  "pass": true
+}

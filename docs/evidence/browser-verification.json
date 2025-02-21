@@ -1,0 +1,113 @@
+{
+  "checks": [
+    {
+      "name": "Automated axe A/AA: sign-in",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "hookguard-sign-in fits 360px without overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Forged signature is rejected through the actual HTTP raw-body ingress before inbox storage",
+      "pass": true
+    },
+    {
+      "name": "Correctly signed expired request is also rejected without an inbox row",
+      "pass": true
+    },
+    {
+      "name": "Exact duplicate acknowledges the original provider-scoped durable row",
+      "pass": true
+    },
+    {
+      "name": "Explicit SQL preview dispatcher applies the authenticated event",
+      "pass": true
+    },
+    {
+      "name": "Out-of-order settlement becomes a three-attempt dead letter with preserved reason",
+      "pass": true
+    },
+    {
+      "name": "Missing prerequisites commit independently without silently replaying the dead letter",
+      "pass": true
+    },
+    {
+      "name": "Authorized replay increments generation, preserves old failures and produces one final effect",
+      "pass": true
+    },
+    {
+      "name": "Downloaded evidence retains the exact original bytes and matching digest",
+      "pass": true
+    },
+    {
+      "name": "Duplicate redelivery after replay cannot create a second effect or extra attempt",
+      "pass": true
+    },
+    {
+      "name": "Automated axe A/AA: operator after dead-letter recovery",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "hookguard fits 360px without overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Read-only observer has evidence access but no simulator, dispatch or replay control",
+      "pass": true
+    },
+    {
+      "name": "Automated axe A/AA: read-only observer",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "hookguard-observer fits 360px without overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Workbench embeds HookGuard and lists all 38 projects",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "cspErrors": [],
+  "accessibility": [
+    {
+      "state": "sign-in",
+      "violations": [],
+      "incomplete": 1,
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      }
+    },
+    {
+      "state": "operator after dead-letter recovery",
+      "violations": [],
+      "incomplete": 1,
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      }
+    },
+    {
+      "state": "read-only observer",
+      "violations": [],
+      "incomplete": 1,
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      }
+    }
+  ],
+  "pass": true
+}

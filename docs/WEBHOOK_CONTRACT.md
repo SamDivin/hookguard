@@ -35,3 +35,16 @@ Unknown keys are rejected. Event IDs: 1–80 letters/digits/underscore/hyphen; r
 
 Dedup persists beyond the timestamp window, but every redelivery must authenticate freshly. Original `signed_at`/key ID remain those of the first accepted envelope. Replay does not authenticate an old timestamp again: it is an authorized recovery decision over already accepted evidence, not a fresh public delivery.
 
+## Rotation
+
+`HOOK_MOMO_SECRET`, `HOOK_BANK_SECRET` each accept independently generated 32–64 byte hex secrets. Optional `_PREVIOUS` variants enable the `previous` key identifier. A missing production current key fails startup. Never reuse demo keys in an external environment. This is explicit two-slot rotation, not managed key lifecycle automation. Coordinate provider key identifiers carefully; alias changes require a deployment/overlap plan.
+
+## Operator API
+
+Demo session `POST /api/session`, workspace `GET /api/workspace`, evidence `GET /api/events/:provider/:id`, dispatch `POST /api/dispatch`, and replay `POST /api/events/:provider/:id/replay` are under the same application base path. Operator mutations require an authenticated OPS session and runtime origin/intent checks. Replay body:
+
+```json
+{"expectedGeneration":1,"reason":"Missing predecessor events have now been committed."}
+```
+
+Stale generation or non-dead status returns 409. VIEWER has evidence-only access. The demo signing endpoint accepts strict synthetic fields and no target URL; it is disabled in production unless explicitly opted in. It is a signing capability and must not be enabled against real provider keys.

@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "name": "Opening HookGuard and LoanSchedule evicts MenuFlow and disconnects its old transport without closing shared HTTP",
+      "pass": true
+    },
+    {
+      "name": "Remounted MenuFlow authenticates and broadcasts menu updates after February 2025 LRU eviction",
+      "pass": true
+    },
+    {
+      "name": "HookGuard participates in heavy-DB LRU; eviction resets in-memory sessions as documented",
+      "pass": true
+    },
+    {
+      "name": "Shared status endpoint survives repeated LRU disposal/reinitialization",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

@@ -32,3 +32,37 @@ const cases = {
 const summary = (xs: number[]) => {
   const a = [...xs].sort((x, y) => x - y),
     p = (n: number) => a[Math.min(a.length - 1, Math.ceil(a.length * n) - 1)];
+  return {
+    samples: a.length,
+    p50_ms: p(0.5),
+    p95_ms: p(0.95),
+    p99_ms: p(0.99),
+    max_ms: a.at(-1)!,
+    samples_ge_5ms: a.filter((x) => x >= 5).length,
+  };
+};
+const authDecision: any = {},
+  httpRoundTrip: any = {},
+  serverAuthDecision: any = {};
+for (const [name, headers] of Object.entries(cases)) {
+  for (let n = 0; n < 2000; n++)
+    if (verify(raw, "momo-sim", headers, keys, now).ok)
+      throw Error("BENCHMARK_CONTROL_INVALID");
+  const samples = [];
+  for (let n = 0; n < 10000; n++) {
+    const start = process.hrtime.bigint();
+    const decision = verify(raw, "momo-sim", headers, keys, now);
+    samples.push(Number(process.hrtime.bigint() - start) / 1e6);
+    if (decision.ok) throw Error("UNEXPECTED_AUTH_SUCCESS");
+  }
+  authDecision[name] = summary(samples);
+}
+const s = await createService({ keys, auto: false, demoSimulator: false });
+const app = express();
+app.use("/apps/hookguard", s.app);
+const server = app.listen(0, "127.0.0.1");
+await new Promise<void>((r) => server.once("listening", r));
+const origin = "http://127.0.0.1:" + (server.address() as any).port;
+try {
+  for (const [name, headers] of Object.entries(cases)) {
+    const elapsed: number[] = [],

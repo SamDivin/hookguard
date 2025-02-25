@@ -66,3 +66,37 @@ const origin = "http://127.0.0.1:" + (server.address() as any).port;
 try {
   for (const [name, headers] of Object.entries(cases)) {
     const elapsed: number[] = [],
+      internal: number[] = [];
+    for (let n = 0; n < 450; n++) {
+      const start = process.hrtime.bigint();
+      const response = await fetch(
+        origin + "/apps/hookguard/api/hooks/momo-sim",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Hook-Timestamp": headers.timestamp,
+            "X-Hook-Key-Id": headers.keyId,
+            "X-Hook-Signature": headers.signature,
+          },
+          body: raw,
+        },
+      );
+      await response.json();
+      const duration = Number(process.hrtime.bigint() - start) / 1e6;
+      if (response.status !== 401) throw Error("HTTP_REJECTION_CONTROL_FAILED");
+      if (n >= 50) {
+        elapsed.push(duration);
+        const ms = Number(
+          response.headers.get("Server-Timing")?.match(/dur=([\d.]+)/)?.[1],
+        );
+        if (!Number.isFinite(ms)) throw Error("SERVER_TIMING_MISSING");
+        internal.push(ms);
+      }
+    }
+    httpRoundTrip[name] = summary(elapsed);
+    serverAuthDecision[name] = summary(internal);
+  }
+  if (
+    Number(
+      (await s.db.query<any>("SELECT count(*) n FROM hook_inbox")).rows[0].n,

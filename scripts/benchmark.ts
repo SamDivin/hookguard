@@ -100,3 +100,38 @@ try {
   if (
     Number(
       (await s.db.query<any>("SELECT count(*) n FROM hook_inbox")).rows[0].n,
+    ) !== 0
+  )
+    throw Error("REJECTED_EVENT_WAS_PERSISTED");
+  const report = {
+    executed: true,
+    bodyBytes: raw.length,
+    authDecision,
+    httpRoundTrip,
+    serverAuthDecision,
+    authP99Under5ms: Object.values(authDecision).every(
+      (x: any) => x.p99_ms < 5,
+    ),
+    strictEveryHttpSampleUnder5ms: Object.values(httpRoundTrip).every(
+      (x: any) => x.max_ms < 5,
+    ),
+    runtime: process.version,
+    cpu: os.cpus()[0]?.model,
+    platform: os.platform(),
+    conditions:
+      "Sequential loopback HTTP, 50 warmups + 400 samples per category. Verifier: 2000 warmups + 10000 timed calls each. Maximum allowed 16 KiB raw body.",
+    boundary:
+      "Recorded single-host diagnostic. Verifier timings exclude body reception, JSON, SQL and network; HTTP round-trip timings include the loopback client/server path. No public-network, load, hard-real-time or universal sub-5ms guarantee.",
+    notPersisted: true,
+  };
+  fs.writeFileSync(
+    "docs/evidence/rejection-benchmark.json",
+    JSON.stringify(report, null, 2) + "\n",
+  );
+  console.log(JSON.stringify(report, null, 2));
+  if (!report.authP99Under5ms) process.exitCode = 1;
+} finally {
+  server.closeAllConnections();
+  await new Promise<void>((r) => server.close(() => r()));
+  await s.dispose();
+}

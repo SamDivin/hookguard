@@ -182,3 +182,65 @@ export async function createPipeline(
         await db.query<any>(
           "SELECT provider,event_id,generation FROM hook_inbox WHERE status IN('PENDING','RETRYING') ORDER BY received_at LIMIT 100",
         )
+      ).rows;
+      for (const r of pending) {
+        if (queue) {
+          await queue.add(
+            "process",
+            { provider: r.provider, id: r.event_id, generation: r.generation },
+            {
+              jobId:
+                r.provider +
+                "_" +
+                crypto.createHash("sha256").update(r.event_id).digest("hex") +
+                "_g" +
+                r.generation,
+              attempts: 3,
+              backoff: { type: "exponential", delay: options.backoff ?? 500 },
+              removeOnComplete: false,
+              removeOnFail: false,
+            },
+          );
+        } else
+          for (let n = 0; n < 3; n++) {
+            try {
+              await attempt(r.provider, r.event_id, r.generation, n === 2);
+              break;
+            } catch {}
+          }
+      }
+    } finally {
+      busy = false;
+    }
+  }
+  if (options.auto !== false && queue) {
+    timer = setInterval(
+      () => void dispatch().catch(() => fault("DISPATCH_RETRY_PENDING")),
+      1000,
+    );
+    timer.unref();
+    await dispatch();
+  }
+  return {
+    queue,
+    dispatch,
+    attempt,
+    lastAckLoss: () => lastAckLoss,
+    snapshot: async () => ({
+      mode: queue
+        ? "BullMQ / Redis"
+        : "Portable SQL runner · manual, not BullMQ",
+      counts: queue
+        ? await queue.getJobCounts("waiting", "active", "completed", "failed")
+        : null,
+      faults: [...faults],
+    }),
+    dispose: async () => {
+      closed = true;
+      if (timer) clearInterval(timer);
+      await worker?.close();
+      await queue?.close();
+      await connection?.quit();
+    },
+  };
+}

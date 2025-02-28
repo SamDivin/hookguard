@@ -59,3 +59,65 @@ export async function createPipeline(
           r.status === "DEAD" ||
           r.generation !== generation
         )
+          return;
+        const p = r.payload;
+        await tx.query(
+          "INSERT INTO hook_streams(provider,reference,sequence,state,amount,currency) VALUES($1,$2,0,'NONE',$3,$4) ON CONFLICT DO NOTHING",
+          [provider, p.reference, p.amount, p.currency],
+        );
+        const stream = (
+          await tx.query<any>(
+            "SELECT * FROM hook_streams WHERE provider=$1 AND reference=$2 FOR UPDATE",
+            [provider, p.reference],
+          )
+        ).rows[0];
+        if (p.sequence !== stream.sequence + 1)
+          throw new Rejection(
+            p.sequence <= stream.sequence ? "STALE_SEQUENCE" : "SEQUENCE_GAP",
+          );
+        if (
+          Number(stream.amount) !== p.amount ||
+          stream.currency !== p.currency
+        )
+          throw new Rejection("MONEY_MISMATCH");
+        if (
+          !(
+            (stream.state === "NONE" && p.state === "FUNDED") ||
+            (stream.state === "FUNDED" && p.state === "DISPATCHED") ||
+            (stream.state === "DISPATCHED" &&
+              ["SETTLED", "FAILED"].includes(p.state))
+          )
+        )
+          throw new Rejection("ILLEGAL_STATE");
+        await tx.query(
+          "INSERT INTO hook_effects(provider,event_id,reference,sequence,state,amount,currency) VALUES($1,$2,$3,$4,$5,$6,$7)",
+          [
+            provider,
+            id,
+            p.reference,
+            p.sequence,
+            p.state,
+            p.amount,
+            p.currency,
+          ],
+        );
+        await tx.query(
+          "UPDATE hook_streams SET sequence=$3,state=$4 WHERE provider=$1 AND reference=$2",
+          [provider, p.reference, p.sequence, p.state],
+        );
+        await tx.query(
+          "INSERT INTO hook_attempts(provider,event_id,generation,attempt,outcome) VALUES($1,$2,$3,$4,'APPLIED')",
+          [provider, id, generation, r.attempts + 1],
+        );
+        await tx.query(
+          "UPDATE hook_inbox SET status='PROCESSED',attempts=attempts+1,last_error=NULL,processed_at=clock_timestamp() WHERE provider=$1 AND event_id=$2",
+          [provider, id],
+        );
+        applied = true;
+      });
+      if (applied && loseAck) {
+        loseAck = false;
+        lastAckLoss = id;
+        throw Error("ACK_LOST_AFTER_SQL_COMMIT");
+      }
+    } catch (e) {

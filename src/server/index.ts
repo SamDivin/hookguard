@@ -9,3 +9,7 @@ const server = host.listen(Number(process.env.PORT ?? 4038), "0.0.0.0", () =>
 );
 async function close() {
   server.close();
+  await s.dispose();
+}
+process.once("SIGTERM", () => void close());
+process.once("SIGINT", () => void close());

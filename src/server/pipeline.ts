@@ -121,3 +121,64 @@ export async function createPipeline(
         throw Error("ACK_LOST_AFTER_SQL_COMMIT");
       }
     } catch (e) {
+      const code = e instanceof Rejection ? e.message : "PROCESSING_RETRY";
+      await db.transaction(async (tx) => {
+        const r = (
+          await tx.query<any>(
+            "SELECT * FROM hook_inbox WHERE provider=$1 AND event_id=$2 FOR UPDATE",
+            [provider, id],
+          )
+        ).rows[0];
+        if (
+          !r ||
+          r.status === "PROCESSED" ||
+          r.status === "DEAD" ||
+          r.generation !== generation
+        )
+          return;
+        await tx.query(
+          "INSERT INTO hook_attempts(provider,event_id,generation,attempt,outcome,error) VALUES($1,$2,$3,$4,$5,$6)",
+          [
+            provider,
+            id,
+            generation,
+            r.attempts + 1,
+            final ? "DEAD" : "RETRY",
+            code,
+          ],
+        );
+        await tx.query(
+          "UPDATE hook_inbox SET status=$3,attempts=attempts+1,last_error=$4 WHERE provider=$1 AND event_id=$2",
+          [provider, id, final ? "DEAD" : "RETRYING", code],
+        );
+      });
+      throw e;
+    }
+  }
+  if (options.redisUrl) {
+    connection = new IORedis(options.redisUrl, { maxRetriesPerRequest: null });
+    connection.on("error", () => fault("REDIS_CONNECTION_ERROR"));
+    queue = new Queue(name, { connection: connection as any });
+    worker = new Worker(
+      name,
+      async (job: Job) =>
+        attempt(
+          job.data.provider,
+          job.data.id,
+          job.data.generation,
+          job.attemptsMade + 1 >= Number(job.opts.attempts ?? 3),
+        ),
+      { connection: connection as any, concurrency: 2 },
+    );
+    worker.on("error", () => fault("WORKER_ERROR"));
+    worker.on("failed", () => {});
+    await Promise.all([queue.waitUntilReady(), worker.waitUntilReady()]);
+  }
+  async function dispatch() {
+    if (busy || closed) return;
+    busy = true;
+    try {
+      const pending = (
+        await db.query<any>(
+          "SELECT provider,event_id,generation FROM hook_inbox WHERE status IN('PENDING','RETRYING') ORDER BY received_at LIMIT 100",
+        )

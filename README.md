@@ -1,10 +1,12 @@
 # HookGuard
 
+**Repository:** [SamDivin/hookguard](https://github.com/SamDivin/hookguard) · **Public**
+
 ### Authenticate the bytes. Preserve the intent.
 
 I built HookGuard to make a webhook's two distinct guarantees explicit: **HTTP 202 means the authenticated envelope is durably stored; it does not mean its business effect has applied.** A provider-scoped inbox, ordered conditional projection and evidence-preserving recovery console keep those guarantees separate.
 
-Personal owner: `SamDivin`; planned public visibility within the Hybrid portfolio, no organizations. **Month 38 / February 2025 curriculum slot**, implemented retrospectively. This is a synthetic integration-security project, not a live financial gateway.
+Personal owner: `SamDivin`; **public repository** within the Hybrid portfolio, no organizations. [Publication record](docs/PUBLICATION.md). **Month 38 / February 2025 curriculum slot**, implemented retrospectively. This is a synthetic integration-security project, not a live financial gateway.
 
 ![HookGuard operator console after an evidence-preserving dead-letter replay](docs/media/workspace.webp)
 
